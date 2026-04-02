@@ -1,0 +1,46 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:15
+    container_name: stroy_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: stroy
+    ports:
+      - "5434:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  auth_app:
+    build:
+      context: ./auth_app
+      dockerfile: Dockerfile
+    container_name: auth_app
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/stroy
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./auth_app:/app
+
+  posts_app:
+    build:
+      context: ./posts_app
+      dockerfile: Dockerfile
+    container_name: posts_app
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/stroy
+    ports:
+      - "8001:8000"
+    volumes:
+      - ./posts_app:/app
+
+
+volumes:
+  pgdata:
